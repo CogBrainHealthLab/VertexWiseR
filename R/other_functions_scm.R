@@ -30,8 +30,6 @@ scm_database_check=function(template){
   #Check if cells data are present and download
   if (!dir.exists(paste0(extdatadir,'/scm_database/',template)))
   {
-    missingobj=1
-    
     prompt = utils::menu(c("Yes", "No"), title=paste0(
       "\nThe database directory was not detected inside VertexWiseR's installed package directory (",paste0(extdatadir,'/scm_database/',template,'/'), 
       "). It is needed to smooth, plot and analyse subcortical surfaces from SubCortexMesh. It can be downloaded from the github VertexWiseR directory.\n\nDo you want the scm_database database for ",template," (~",datsize," MB) to be downloaded now?"))

@@ -53,13 +53,18 @@ VWRfirstrun=function(requirement="any", n_vert=0, promptless=FALSE)
     readRenviron(Renvironpath)
   
     #if cache was cleared and UV environment no longer exists, remove it
-    if (!file.exists(Sys.getenv('VIRTUAL_ENV')))
-    {
-      Sys.unsetenv('VIRTUAL_ENV')
-      lines = readLines(Renvironpath) 
-      lines = lines[!grepl("^VIRTUAL_ENV", lines)]
-      writeLines(lines, Renvironpath)
-    }
+    #same safety if other preset python paths no longer exist
+    
+    for (vwr_py_path in c("VIRTUAL_ENV", "RETICULATE_PYTHON", "RETICULATE_PYTHON_FALLBACK", "RETICULATE_MINICONDA_PATH")){
+      if (!file.exists(Sys.getenv(vwr_py_path)))
+      {
+        Sys.unsetenv(vwr_py_path)
+        lines = readLines(Renvironpath) 
+        lines = lines[!grepl(paste0("^",vwr_py_path), lines)]
+        writeLines(lines, Renvironpath)
+      }
+   } 
+    
   }
   
   #default time limit to download is 60s which can be too short:
@@ -97,6 +102,7 @@ VWRfirstrun=function(requirement="any", n_vert=0, promptless=FALSE)
         { 
           #reset variable if RETICULATE_PYTHON was set to NA
           Sys.unsetenv("RETICULATE_PYTHON")
+          Sys.unsetenv("RETICULATE_PYTHON_FALLBACK")
           
           #check if virtual environment available with the right settings and initialize it.
           message('Installing Python ephemeral environment via reticulate\'s py_require() and UV...\n')
